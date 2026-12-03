@@ -1,0 +1,507 @@
+---
+title: 'I Built a Rex Launcher for Terminal Coding Agents'
+description:
+  "I built a Rex launcher that starts any of 21 coding agents in your current
+  directory, installs the ones you're missing, and hands a Claude Code session
+  to another agent. Here's the setup, and the one step where it looks broken."
+published: November December 1, 2026
+updated: December 3, 2026
+tags: ['rex', 'terminal', 'agentic-workflow']
+---
+
+I said at the end of
+[my last post about Rex](/posts/rex/will-rex-replace-my-wezterm-and-herdr-terminal-workflow/)
+that Rex has an agent story I hadn't set up. I still haven't. What I did instead
+was fix a smaller annoyance, which is starting an agent.
+
+Every agent is a different command, and I can never remember which binary lives
+where. I also don't enjoy typing `cd` into a project before I type the agent's
+name. So I wrote a launcher, one chord that opens a picker and starts the agent
+in the directory I'm already in.
+
+The setup is where it can look broken when it isn't, so I'll cover that before
+anything else.
+
+I've updated this post since I first published it. The GIFs below are the
+current UI, installing a missing agent from the picker now works, and there's a
+new chord that opens a browser of your Claude Code sessions. The section near
+the end covers what I'm working on next.
+
+## TL;DR
+
+[rex-agent-launcher](https://github.com/ryanjayleyva/rex-agent-launcher) puts 21
+terminal coding agents behind one keypress. It opens as a popup or as a pane on
+the right, lets you filter by name, and starts the agent in the focused pane's
+directory. After cloning it, you add one line to `init.lua`, make sure `PATH` is
+set in a file zsh reads when it starts a login shell, and bind a key to close
+the picker. Then you reload and press `ctrl+a>shift+y`. Since the first version,
+the picker can install an agent you don't have on macOS and Linux, and a third
+chord, `ctrl+a>shift+[`, lets you hand a Claude Code session to a different
+agent.
+
+## What It Is
+
+![Rex agent launcher popup preview](https://raw.githubusercontent.com/ryanjayleyva/rex-agent-launcher/main/assets/rex-agent-launcher-popup-preview.gif)
+
+It's a Lua module for Rex's `init.lua` and a zsh script that draws the list. The
+module registers two actions for the picker, and each one opens it in a
+different place. A third action opens the session browser, which I cover later.
+
+| View          | Key              | What it does                                    |
+| ------------- | ---------------- | ----------------------------------------------- |
+| Popup         | `ctrl+a>shift+y` | floats over your work                           |
+| Pane on right | `ctrl+a>shift+u` | splits the focused pane, so you keep it in view |
+
+The popup is for quick starts. The pane is for when you want your terminal to
+stay on screen while the agent runs beside it, which is how I'd run several
+sessions side by side.
+
+![Rex agent launcher pane preview](https://raw.githubusercontent.com/ryanjayleyva/rex-agent-launcher/main/assets/rex-agent-launcher-pane-preview.gif)
+
+Here is what the picker does once it's open.
+
+- Installed agents are listed first. The rest sit in a collapsed "Not installed"
+  group.
+- Typing filters the list by name.
+- The agent you launched last is preselected and tagged `(Last used)`.
+- The directory the agent will start in is shown under the title.
+- The selected agent's short description shows under the list.
+- Selecting an agent you don't have opens a menu with the ways to install it.
+
+It runs on macOS and Linux, and it needs `zsh`. I'll be upfront that I've only
+used it on macOS. The Linux support is untested on real machines, and I'd like
+to hear about it if something is off.
+
+## Before You Clone
+
+Three things need to be true first.
+
+- **Rex is installed**, and `rex` works in your shell. The picker is a Rex
+  config module, so there's nothing for it to attach to otherwise.
+- **zsh is installed.** It ships with macOS. On Linux, it's `apt install zsh`,
+  `dnf install zsh`, or `pacman -S zsh`. If it's missing, the popup says so and
+  waits for `enter` instead of closing silently.
+- **At least one agent is installed.** Not strictly required, because the picker
+  can install one for you, but it's a lot more fun when you already have one.
+
+## What to Do First After Cloning
+
+This is the section I'd read twice. The setup is six small steps, and the third
+one is where people get stuck.
+
+### 1. Clone It into Your Rex Config Directory
+
+```bash
+git clone https://github.com/ryanjayleyva/rex-agent-launcher \
+  ~/.config/rex/rex-agent-launcher
+```
+
+The location matters. Rex reads `~/.config/rex/init.lua`, and the next step is a
+`require`, so the repo has to sit where that file can find it.
+
+### 2. Add One Line to `init.lua`
+
+```lua
+require("rex-agent-launcher").setup()
+```
+
+That's the whole integration. `setup()` registers the three actions and binds
+the three keys. Everything else is optional.
+
+### 3. Make Sure `PATH` Is Set Where the Picker Can See It
+
+This is the one that will surprise you. The picker starts as `zsh -l`, a login
+shell. A login shell reads `~/.zshenv` and `~/.zprofile`, but it doesn't read
+`~/.zshrc`.
+
+If you set your `PATH` in `~/.zshrc`, which is where a lot of installers put it,
+the picker won't see your agents. They'll all show as not installed, even though
+they work fine in your normal shell. Nothing is wrong with the agents. The
+picker just starts with a smaller `PATH` than your terminal.
+
+The fix is to export it in a file the login shell does read.
+
+```bash
+# ~/.zprofile
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Use whatever directories your agents live in. On Linux, Homebrew needs the same
+treatment. Put its `brew shellenv` line in `~/.zprofile`, or the picker won't
+offer the Homebrew method. If the list looks wrong after setup, `PATH` is the
+first thing I'd check.
+
+### 4. Bind a Key to Close the Picker
+
+The picker doesn't bind a close key. That's deliberate, since I didn't want to
+claim a key you might already use, but it means you should bind one so you can
+always leave the popup or pane.
+
+```lua
+rex.bind("ctrl+a>x", "pane.close")
+```
+
+Mine is `ctrl+a>x`. Pick whatever fits your prefix.
+
+### 5. Check and Reload
+
+```bash
+rex config check
+rex config reload
+```
+
+As I wrote in my first Rex post, reload is manual. `rex config check` loads the
+file without applying it, and a Lua syntax error fails the load while the server
+keeps the last good config. Check first, then reload.
+
+### 6. Press the Key
+
+`ctrl+a>shift+y` opens the popup, and `ctrl+a>shift+u` opens the pane. Select an
+agent and press `enter`. The third chord, `ctrl+a>shift+[`, opens the session
+browser, which has its own section below.
+
+One assumption is hiding in those defaults. All three keys start with `ctrl+a`,
+because that's my prefix. Rex's own defaults are different, so if you didn't
+rebind to `ctrl+a`, those chords might not feel natural, or might not do what
+you expect. Change them. It's one option, and I cover it below.
+
+## Your First Launch
+
+Once it's open, these are the keys I reach for.
+
+| Key             | Action                                         |
+| --------------- | ---------------------------------------------- |
+| `j` / `k`       | move down and up (arrow keys work too)         |
+| `enter`         | launch the agent, or open its install page     |
+| `1`-`9`         | launch the Nth installed agent                 |
+| `ctrl+e`        | launch with extra arguments                    |
+| `?` / `tab`     | show or hide the agents that are not installed |
+| `/` or a letter | filter the agents by name                      |
+
+The number keys go to the first nine installed agents, so with a couple of
+agents installed, launching one is `ctrl+a>shift+y` and then `1`. That's the
+"one keypress" in the title, if you count the chord as one.
+
+Any letter except `j` and `k` starts a filter and becomes its first character.
+`j` and `k` are movement keys, so press `/` first to filter by a name that
+starts with one of them. The filter matches the start of any word in the name,
+so `pi` finds Pi but not Copilot CLI, and `cli` finds every agent with CLI in
+its name.
+
+While you filter, `up` and `down` move, `enter` launches, `backspace` deletes a
+character (or stops filtering when it's empty), and `esc` clears the filter.
+
+The last agent you launched is stored by name in
+`~/.local/state/rex-agent-launcher/last`, which is why it's preselected next
+time. Most people use one or two agents, so this probably helps more than any of
+the visual parts.
+
+## Launching with Arguments
+
+Press `ctrl+e` on an agent to type extra arguments before it starts, for example
+to resume a session. The text is split like a shell would, so quoted values stay
+together. A hint line above the prompt lists the arguments that agent accepts,
+and `enter` on an empty line cancels back to the list.
+
+The arguments go straight to the agent, so what works depends on the agent. They
+don't share one flag. A few from the README table:
+
+| Agent       | Continue the last session | Pick a session             |
+| ----------- | ------------------------- | -------------------------- |
+| Claude Code | `--continue`              | `--resume`                 |
+| Codex       | `resume --last`           | `resume`                   |
+| Gemini CLI  | `--resume`                | `--resume <index or uuid>` |
+| OpenCode    | `--continue`              | `--session <id>`           |
+
+The README has all 21, and it's built from each agent's official docs, so it can
+drift between versions. `<agent> --help` is the source of truth.
+
+### Resuming a Claude Code Session
+
+Select Claude Code, press `ctrl+e`, type `--resume`, and press `enter`. Claude
+Code opens its own session list for the project.
+
+From that list:
+
+- Type to search the sessions.
+- `space` previews a session before you open it.
+- `enter` continues the selected session.
+- `ctrl+r` renames it.
+- `ctrl+b` shows only the current branch's sessions.
+- `ctrl+a` shows every project, with the catch below.
+
+Those keys belong to Claude Code, not to the launcher, so they can change with
+its version. Other agents have their own resume flags, and the table above shows
+a few.
+
+There's one catch worth knowing. The picker starts the agent in the focused
+pane's directory, and a resume only works for sessions from that project. In
+Claude Code, you can press `ctrl+a` in the `--resume` list to see sessions from
+every project, but selecting one from another project doesn't resume it. It
+copies a `cd <dir> && claude --resume <id>` command to your clipboard instead.
+To resume it, open the picker in that project's directory.
+
+## Continue a Session in Another Agent
+
+Resuming only works inside the agent that started the session. Sometimes I want
+a different agent to pick up where a Claude Code session left off, so I added a
+third chord for it. `ctrl+a>shift+[` opens a session browser in a pane on the
+left, the same size as the picker's pane on the right.
+
+```text
+╭─ ~/Developer/my-app (2) ──────────────╮
+│ 2m   Add the session browser          │
+│ 1d   fix the login redirect           │
+├─ ~/Developer/other-app (1) ───────────┤
+│ 2h   Fix login bug                    │
+╰───────────────────────────────────────╯
+```
+
+Every project folder in `~/.claude/projects` is a group, with the focused pane's
+directory first. Each row shows how long ago the session was last used and its
+title, which is the one Claude Code gave it, or else your first message.
+
+| Key       | Action                                                  |
+| --------- | ------------------------------------------------------- |
+| `j` / `k` | move down and up (arrow keys work too)                  |
+| `g` / `G` | jump to the first or the last session                   |
+| `space`   | show or hide a preview of the session's latest messages |
+| `enter`   | copy the prompt below and keep the browser open         |
+| `esc`     | close the preview, or the browser when it's closed      |
+| `q`       | close the browser                                       |
+
+The prompt it copies is one line.
+
+```text
+Read /Users/you/.claude/projects/<project>/<session-id>.jsonl for context on the previous task.
+```
+
+The browser stays open, so the flow I use is to open the picker on the right
+with `ctrl+a>shift+u`, start any agent that can read files, paste the prompt,
+and go back to the browser for another session. The path is absolute because an
+agent's file reader may not expand `~`.
+
+Two things to know. The titles and the preview need [`jq`](https://jqlang.org),
+and without it the rows show the session ID. And the prompt only holds the path,
+but the transcript it points to has everything that was shown in that session,
+including any tokens or secrets. Nothing leaves your machine unless the agent
+you paste it into sends it to its model.
+
+Without Rex, `bin/handoff` prints and copies the same prompt. Only Claude Code
+sessions are supported so far. Readers for Pi and OpenCode are what I'm working
+on, and the contributing section has the rest.
+
+## Adding Your Own Agent
+
+Agents live in
+[`agents.conf`](https://github.com/ryanjayleyva/rex-agent-launcher/blob/main/agents.conf),
+one per line, with `|` between fields.
+
+```text
+Display name|binary[,alt-binary]|install url[|description[|args hint]]
+```
+
+For example:
+
+```text
+My Agent|my-agent,ma|https://example.com/install|A short description|--continue  --model <name>
+```
+
+- The first binary found on `PATH` wins, so you can list alternates.
+- The description is optional and shows under the list.
+- The args hint is optional and shows when `ctrl+e` asks for arguments. Leave
+  the description empty to give a hint without one: `Name|bin|url||hint`.
+- Blank lines and lines that start with `#` are ignored. The picker sorts the
+  list alphabetically, so the order in the file doesn't matter.
+
+If you edit the file that ships with the repo, `git pull` will eventually
+conflict with you. The module takes an `agents` option for a different path, so
+I'd copy `agents.conf` somewhere of your own and point to it.
+
+```lua
+require("rex-agent-launcher").setup({
+  agents = os.getenv("HOME") .. "/.config/rex/my-agents.conf",
+})
+```
+
+## Changing the Keys
+
+The popup key is `key`, and the pane key is `pane_key`.
+
+```lua
+require("rex-agent-launcher").setup({
+  key = "ctrl+space>a",
+  pane_key = "ctrl+space>u",
+})
+```
+
+To bind them yourself, pass `false` and bind the action.
+
+```lua
+require("rex-agent-launcher").setup({ key = false, pane_key = false })
+rex.bind("ctrl+b>a", "launch_agent")
+rex.bind("ctrl+b>u", "launch_agent_pane")
+```
+
+`sessions_key` changes the session browser's chord the same way, and `false`
+there skips the binding, so you can bind the `browse_sessions` action yourself.
+
+Two more options are worth knowing. `ratio` is the share of the width the
+existing pane keeps when the picker opens on the right, from 0 to 1, and it
+defaults to `0.65`, so the picker takes the right 35%. `bounds` is the popup's
+size as `{ x, y, width, height }` fractions, and it defaults to
+`{ 0.1, 0.1, 0.8, 0.8 }`.
+
+## How It Works
+
+I like knowing what a config module does before I put it in my `init.lua`, so
+here's the short version.
+
+`init.lua` in the repo registers three actions with `rex.action`. Each one
+builds a terminal block that runs a script, and they differ in which script and
+where it opens. `launch_agent` calls `rex.session.new_layer`, which gives you
+the popup. `launch_agent_pane` and `browse_sessions` call
+`rex.session.new_split`, which gives you a pane, on the right for the picker and
+on the left for the session browser.
+
+The directory is the interesting part. Rex's `pwd` only knows about a directory
+the shell has announced, so it's empty for shells without that integration. When
+that happens, the module asks the OS where the foreground program is, and then
+where the shell is. If neither is known, the picker just starts where it starts.
+
+The picker is a zsh script in `bin/agent-picker`. It reads `agents.conf`, looks
+for each binary with zsh's `$commands`, draws the list, and `exec`s the agent
+when you pick one. Because it `exec`s, the picker is replaced by the agent and
+doesn't sit in the background. The session browser is another zsh script,
+`bin/session-browser`, and the parts that are specific to Claude Code, like
+where its sessions live, are in `sessions/claude.zsh`.
+
+## Installing from the Picker
+
+In the first version of this post, picking an agent you didn't have opened its
+install page, and I said I was building something better. That's merged now.
+Pressing `enter` on an agent you don't have opens a small menu with the ways to
+install it.
+
+```text
+ Install Codex with
+   Homebrew     brew install --cask codex
+   curl         curl -fsSL https://chatgpt.com/codex/install.sh | bash
+   Install page https://github.com/openai/codex
+ j/k move  enter install  esc cancel
+```
+
+Pick one and the installer's own output shows in the terminal. Then `enter`
+takes you back to the list, and the agent now sits under "Installed". `esc`
+cancels without installing anything.
+
+It's `bin/install.sh` and a script per OS in `lib/install/`.
+
+- **`install.sh`** is the dispatcher. It looks at `uname`, picks `mac.sh`,
+  `linux.sh`, or `windows.sh` from `lib/install/`, and `exec`s it. If an OS has
+  no installer, it exits with status `3` and the picker falls back to the
+  install page. That means nothing gets worse on a system I haven't written for
+  yet.
+- **`mac.sh` and `linux.sh`** know how each of the 21 agents installs on that
+  OS, which is Homebrew, the vendor's curl installer, npm, or just an install
+  page. The steps they share live in `core.sh`.
+
+A few choices in there matter to me.
+
+- **The commands are shown before they run.** Each row of the menu has the
+  command next to it, so you can see what you're about to start.
+- **Homebrew and npm only show up when they're installed.** The install page is
+  always the last row.
+- **curl downloads first.** The vendor's script goes to a temporary file and
+  then runs, so a dropped connection can't run half a script.
+- **The names are a table, not a guess.** Homebrew's `amp` is a text editor and
+  `goose` is a database migration tool, so I looked each one up and kept them in
+  the scripts. I checked them on November 30, and they can drift.
+- **Linux has no casks.** Homebrew on Linux only has formulae, so the agents
+  that macOS installs with a cask are curl-only there.
+
+You can also run the scripts yourself.
+
+```sh
+bin/install.sh codex --options        # list the ways, as "method|command"
+bin/install.sh codex --method brew    # install with one of them
+```
+
+An exit status of `1` means an unknown agent, `2` means the agent has no
+automated install, and `3` means your OS has no installer yet. Trae Agent is the
+one that lands on `2`. It's a git checkout built with `uv`, so there's nothing
+to run.
+
+## What I'm Working On
+
+Two things are still open.
+
+- **Session readers for Pi and OpenCode.** The session browser only reads Claude
+  Code sessions today. Each agent keeps its sessions in a different place and
+  format, so every one needs its own reader in `sessions/`. How the browser
+  chooses between readers is something I haven't decided.
+- **`install-windows.sh`.** It doesn't exist yet, and `install.sh` already
+  points at it.
+
+I'd still like a `PATH` hint. This is the step-three problem from earlier. When
+an agent looks missing, the picker could check whether a normal shell finds it,
+and say "move the export to `~/.zprofile`" instead of leaving you guessing. It's
+not started.
+
+## When Something Looks Wrong
+
+| What you see                       | What's probably going on                                        |
+| ---------------------------------- | --------------------------------------------------------------- |
+| Every agent shows as not installed | `PATH` is only set in `~/.zshrc`. Move it to `~/.zprofile`.     |
+| The key does nothing               | You didn't `rex config reload`, or the chord isn't your prefix. |
+| "needs zsh" in the popup           | Install zsh, then try again.                                    |
+| Session rows show IDs, no preview  | Install `jq`.                                                   |
+| An install page didn't open        | No graphical session. The picker prints the URL instead.        |
+| "Skipped N malformed line(s)"      | A line in `agents.conf` doesn't have three to five fields.      |
+| Can't get out of the popup         | You skipped the `pane.close` binding.                           |
+
+## Contributing
+
+The most useful help right now is session support for more agents. Pi and
+OpenCode are mine, so for any other agent, open an issue saying which one you'll
+take. The repo's
+[`CONTRIBUTING.md`](https://github.com/ryanjayleyva/rex-agent-launcher/blob/main/CONTRIBUTING.md)
+has the layout and how to name a pull request.
+
+If you want to hack on it, enable the pre-commit hook after cloning.
+
+```sh
+git config core.hooksPath .githooks
+```
+
+It runs `rex config check` against the repo's own `init.lua` and blocks the
+commit if it fails. It's the same instinct as the hook in my own config repo.
+
+## What I Can't Say Yet
+
+- **Linux is untested.** I've used it on macOS only. The code handles Linux
+  differences like the locale and `xdg-open`, but I haven't watched it work.
+- **Installing from the picker has no Windows installer.** It works on macOS and
+  Linux. The Linux installer is untested on real machines like the rest.
+- **Windows isn't supported.** It's on my list, and not started.
+- **Session browsing is Claude Code only.** Other agents' sessions aren't read
+  yet.
+- **The argument table can drift.** It comes from each agent's docs, and agents
+  change their flags.
+
+## Wrapping Up
+
+If you only do one thing after cloning, make sure `PATH` is in `~/.zprofile`.
+Everything else is a clean `require` line and a reload. After that, it's
+`ctrl+a>shift+y`, a number, and you're in your agent. When you want a different
+one to pick up an old Claude Code session, it's `ctrl+a>shift+[`.
+
+If something is off, or you have an idea,
+[open an issue](https://github.com/ryanjayleyva/rex-agent-launcher/issues) or
+[send a pull request](https://github.com/ryanjayleyva/rex-agent-launcher/pulls).
+
+## Related Posts
+
+- [Will Rex Replace my WezTerm and Herdr Terminal Workflow?](/posts/rex/will-rex-replace-my-wezterm-and-herdr-terminal-workflow/)
+- [Setting Up herdr for Agentic Development](/posts/herdr/setting-up-herdr-for-agentic-development/)
+- [From tmux to herdr in the Age of AI](/posts/herdr/from-tmux-to-herdr-in-the-age-of-ai/)
