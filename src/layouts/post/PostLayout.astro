@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from 'astro'
 import Post from '@/components/Post/Post.astro'
 import ReadingProgress from '@/components/ReadingProgress/ReadingProgress.astro'
+import ShareLink from '@/components/ShareLink/ShareLink.astro'
 import TableOfContents from '@/components/TableOfContents/TableOfContents.astro'
 import Base from '@/layouts/base/Base.astro'
 import './post-layout.css'
@@ -51,6 +52,7 @@ const {
     />
     <div class="post-layout__content">
       <slot />
+      <ShareLink />
     </div>
     <TableOfContents headings={headings} />
   </div>
