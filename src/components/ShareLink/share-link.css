@@ -1,0 +1,29 @@
+.share-link {
+  margin-top: 3rem;
+}
+
+.share-link__button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--color-link);
+  cursor: pointer;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.share-link__button:hover,
+.share-link__button:focus-visible {
+  color: var(--color-link-hover);
+  outline: 0;
+}
+
+.share-link__status {
+  margin-inline-start: 0.75rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+}
