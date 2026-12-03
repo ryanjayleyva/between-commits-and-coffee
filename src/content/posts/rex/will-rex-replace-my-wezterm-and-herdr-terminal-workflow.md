@@ -314,6 +314,7 @@ Thank you to Superlogical for the
 
 ## Related Posts
 
+- [I Built a Rex Launcher for Terminal Coding Agents](/posts/rex/i-built-a-rex-launcher-for-terminal-coding-agents/)
 - [From tmux to herdr in the Age of AI](/posts/herdr/from-tmux-to-herdr-in-the-age-of-ai/)
 - [Setting Up herdr for Agentic Development](/posts/herdr/setting-up-herdr-for-agentic-development/)
 - [Forty-Eight Lines of WezTerm Configuration](/posts/wezterm/forty-eight-lines-of-wezterm-configuration/)
