@@ -4,7 +4,7 @@ description:
   "I built a Rex launcher that starts any of 21 coding agents in your current
   directory, installs the ones you're missing, and hands a Claude Code session
   to another agent. Here's the setup, and the one step where it looks broken."
-published: November December 1, 2026
+published: December 1, 2026
 updated: December 3, 2026
 tags: ['rex', 'terminal', 'agentic-workflow']
 ---
