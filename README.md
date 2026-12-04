@@ -3,7 +3,7 @@
 Personal blog. Markdown posts with YAML frontmatter are compiled to static HTML
 by Astro and served from a Cloudflare Worker.
 
-![Between Commits and Coffee](./assets/between-commits-and-coffee-v2.jpeg)
+![Between Commits and Coffee](./assets/between-commits-and-coffee-v2.webp)
 
 ## Testing
 
