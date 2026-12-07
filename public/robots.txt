@@ -12,3 +12,4 @@ Disallow: /dist/
 Disallow: /node_modules/
 
 Sitemap: https://rjleyva.com/sitemap-index.xml
+Sitemap: https://rjleyva.com/notes/sitemap.xml
