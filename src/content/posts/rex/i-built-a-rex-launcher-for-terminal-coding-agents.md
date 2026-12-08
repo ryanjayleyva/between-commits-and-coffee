@@ -5,7 +5,7 @@ description:
   directory, installs the ones you're missing, and hands a Claude Code or Pi
   session to another agent. Here's the setup, and what to do if it looks broken."
 published: December 1, 2026
-updated: December 5, 2026
+updated: December 8, 2026
 tags: ['rex', 'terminal', 'agentic-workflow']
 ---
 
@@ -26,19 +26,19 @@ seems wrong.
 
 I've updated this post since I first published it. The GIFs below are the
 current UI, installing a missing agent from the picker works, there's a chord
-that opens a browser of your Claude Code or Pi sessions, and the picker now
-reads your shell's `PATH`. The section near the end covers what I'm working on
-next.
+that opens a browser of your Claude Code or Pi sessions, the picker now reads
+your shell's `PATH`, and the launcher binds a close key for you, so setup is one
+line. The section near the end covers what I'm working on next.
 
 ## TL;DR
 
 [rex-agent-launcher](https://github.com/ryanjayleyva/rex-agent-launcher) puts 21
 terminal coding agents behind one keypress. It opens as a popup or as a pane on
 the right, lets you filter by name, and starts the agent in the focused pane's
-directory. After cloning it, you add one line to `init.lua` and bind a key to
-close the picker. Then you reload and press `ctrl+a>shift+y`. Since the first
-version, the picker can install an agent you don't have on macOS and Linux, it
-asks your own shell for its `PATH` so your agents are found, and a third chord,
+directory. After cloning it, you add one line to `init.lua`, reload, and press
+`ctrl+a>shift+y`. `ctrl+a>x` closes the picker. Since the first version, the
+picker can install an agent you don't have on macOS and Linux, it asks your own
+shell for its `PATH` so your agents are found, and a third chord,
 `ctrl+a>shift+[`, lets you hand a Claude Code or Pi session to a different
 agent.
 
@@ -89,7 +89,7 @@ Three things need to be true first.
 
 ## What to Do First After Cloning
 
-The setup is five small steps. If the agent list looks wrong afterwards, the
+The setup is four small steps. If the agent list looks wrong afterwards, the
 section after them covers the usual cause.
 
 ### 1. Clone It into Your Rex Config Directory
@@ -109,21 +109,10 @@ require("rex-agent-launcher").setup()
 ```
 
 That's the whole integration. `setup()` registers the three actions and binds
-the three keys. Everything else is optional.
+four keys: the popup, the pane, the session browser, and a close key. Everything
+else is optional.
 
-### 3. Bind a Key to Close the Picker
-
-The picker doesn't bind a close key. That's deliberate, since I didn't want to
-claim a key you might already use, but it means you should bind one so you can
-always leave the popup or pane.
-
-```lua
-rex.bind("ctrl+a>x", "pane.close")
-```
-
-Mine is `ctrl+a>x`. Pick whatever fits your prefix.
-
-### 4. Check and Reload
+### 3. Check and Reload
 
 ```bash
 rex config check
@@ -134,13 +123,14 @@ As I wrote in my first Rex post, reload is manual. `rex config check` loads the
 file without applying it, and a Lua syntax error fails the load while the server
 keeps the last good config. Check first, then reload.
 
-### 5. Press the Key
+### 4. Press the Key
 
 `ctrl+a>shift+y` opens the popup, and `ctrl+a>shift+u` opens the pane. Select an
 agent and press `enter`. The third chord, `ctrl+a>shift+[`, opens the session
-browser, which has its own section below.
+browser, which has its own section below. `ctrl+a>x` closes the popup or pane,
+so you can always leave.
 
-One assumption is hiding in those defaults. All three keys start with `ctrl+a`,
+One assumption is hiding in those defaults. All four keys start with `ctrl+a`,
 because that's my prefix. Rex's own defaults are different, so if you didn't
 rebind to `ctrl+a`, those chords might not feel natural, or might not do what
 you expect. Change them. It's one option, and I cover it below.
@@ -356,13 +346,14 @@ require("rex-agent-launcher").setup({
 
 ## Changing the Keys
 
-Each of the three keys is an option you pass to `setup()`.
+Each of the four keys is an option you pass to `setup()`.
 
-| Option         | Default          | Opens                  | Action              |
-| -------------- | ---------------- | ---------------------- | ------------------- |
-| `popup_key`    | `ctrl+a>shift+y` | picker as a popup      | `launch_agent`      |
-| `pane_key`     | `ctrl+a>shift+u` | picker in a right pane | `launch_agent_pane` |
-| `sessions_key` | `ctrl+a>shift+[` | session browser        | `browse_sessions`   |
+| Option         | Default          | Opens                   | Action              |
+| -------------- | ---------------- | ----------------------- | ------------------- |
+| `popup_key`    | `ctrl+a>shift+y` | picker as a popup       | `launch_agent`      |
+| `pane_key`     | `ctrl+a>shift+u` | picker in a right pane  | `launch_agent_pane` |
+| `sessions_key` | `ctrl+a>shift+[` | session browser         | `browse_sessions`   |
+| `close_key`    | `ctrl+a>x`       | closes the focused pane | `pane.close`        |
 
 Set the ones you want to change and leave out the rest.
 
@@ -371,22 +362,30 @@ require("rex-agent-launcher").setup({
   popup_key = "ctrl+space>a",
   pane_key = "ctrl+space>u",
   sessions_key = "ctrl+space>s",
+  close_key = "ctrl+space>x",
 })
 ```
 
-To bind them yourself, pass `false` and bind the action.
+To bind them yourself, pass `false` and bind the action. Here every key is bound
+by hand.
 
 ```lua
 require("rex-agent-launcher").setup({
   popup_key = false,
-  pane_key = false
+  pane_key = false,
+  sessions_key = false,
+  close_key = false,
 })
+
 rex.bind("ctrl+b>a", "launch_agent")
 rex.bind("ctrl+b>u", "launch_agent_pane")
+rex.bind("ctrl+b>s", "browse_sessions")
+rex.bind("ctrl+b>x", "pane.close")
 ```
 
-`sessions_key = false` skips the session browser's binding the same way, so you
-can bind the `browse_sessions` action yourself.
+You can mix both ways. Turn off only the keys you want to bind yourself and
+leave the rest at their defaults. If you already bind `pane.close` yourself, set
+`close_key = false` so the launcher doesn't add a second one.
 
 `popup_key` used to be called `key`. The old name still works through February
 2027 and is removed in March 2027. If your `init.lua` still sets `key`, rename
@@ -397,6 +396,25 @@ existing pane keeps when the picker opens on the right, from 0 to 1, and it
 defaults to `0.65`, so the picker takes the right 35%. `bounds` is the popup's
 size as `{ x, y, width, height }` fractions, and it defaults to
 `{ 0.1, 0.1, 0.8, 0.8 }`.
+
+## Updating
+
+If you cloned it into `~/.config/rex/`, pull and reload.
+
+```bash
+git -C ~/.config/rex/rex-agent-launcher pull
+rex config reload
+```
+
+If it's a submodule of your dotfiles, this moves it forward, and then you commit
+the new pointer.
+
+```bash
+git submodule update --remote rex-agent-launcher
+```
+
+Nothing tells you when there's an update, so watch the repo's releases or check
+back now and then.
 
 ## How It Works
 
@@ -410,7 +428,8 @@ the popup. `launch_agent_pane` and `browse_sessions` call
 `rex.session.new_split`, which gives you a pane, on the right for the picker and
 on the left for the session browser. All three start their script through a
 small `sh` wrapper that checks for zsh, asks `lib/login-path.sh` for your
-shell's `PATH`, and then `exec`s `zsh -l`.
+shell's `PATH`, and then `exec`s `zsh -l`. `setup()` also binds the close key to
+Rex's own `pane.close`, so there's no launcher code behind that one.
 
 The directory is the interesting part. Rex's `pwd` only knows about a directory
 the shell has announced, so it's empty for shells without that integration. When
@@ -508,7 +527,7 @@ that runs in CI on Linux and macOS.
 | Session rows show IDs, no preview  | Install `jq`.                                                      |
 | An install page didn't open        | No graphical session. The picker prints the URL instead.           |
 | "Skipped N malformed line(s)"      | A line in `agents.conf` doesn't have three to five fields.         |
-| Can't get out of the popup         | You skipped the `pane.close` binding.                              |
+| Can't get out of the popup         | You set `close_key = false` and bound no `pane.close` of your own. |
 
 ## Contributing
 
@@ -542,10 +561,10 @@ commit if it fails. It's the same instinct as the hook in my own config repo.
 
 ## Wrapping Up
 
-Setup is a clean `require` line, a close key, and a reload. If every agent shows
-as not installed, put your `PATH` in `~/.zprofile`. After that, it's
-`ctrl+a>shift+y`, a number, and you're in your agent. When you want a different
-one to pick up an old Claude Code or Pi session, it's `ctrl+a>shift+[`.
+Setup is a clean `require` line and a reload. If every agent shows as not
+installed, put your `PATH` in `~/.zprofile`. After that, it's `ctrl+a>shift+y`,
+a number, and you're in your agent. When you want a different one to pick up an
+old Claude Code or Pi session, it's `ctrl+a>shift+[`.
 
 If something is off, or you have an idea,
 [open an issue](https://github.com/ryanjayleyva/rex-agent-launcher/issues) or
