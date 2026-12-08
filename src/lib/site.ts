@@ -13,6 +13,9 @@ export const SITE = {
   timeZone: 'Asia/Manila',
 } as const
 
+// Served by the separate stash-and-sip Worker, so link with a plain <a>.
+export const NOTES_PATH = '/notes'
+
 export interface SocialLink {
   label: string
   href: string
