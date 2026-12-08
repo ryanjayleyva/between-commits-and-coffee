@@ -1,4 +1,5 @@
 ---
+import NotesLink from '@/components/NotesLink/NotesLink.astro'
 import Search from '@/components/Search/Search.astro'
 import { SITE } from '@/lib/site'
 import './header.css'
@@ -6,9 +7,12 @@ import './header.css'
 
 <header class="header">
   <nav class="header__nav" aria-label="Primary">
-    <a class="header__brand" href="/" aria-label={SITE.siteName}>
-      <img src="/favicon.png" alt="" width={32} height={32} />
-    </a>
+    <div class="header__start">
+      <a class="header__brand" href="/" aria-label={SITE.siteName}>
+        <img src="/favicon.png" alt="" width={32} height={32} />
+      </a>
+      <NotesLink />
+    </div>
     <Search />
   </nav>
 </header>
