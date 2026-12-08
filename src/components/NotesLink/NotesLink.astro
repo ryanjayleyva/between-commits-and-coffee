@@ -1,0 +1,11 @@
+---
+import { NOTES_PATH } from '@/lib/site'
+import './notes-link.css'
+---
+
+<a class="notes-link" href={NOTES_PATH} aria-label="Notes">
+  <span class="notes-link__text" aria-hidden="true">/</span>
+  <span class="notes-link__dot" aria-hidden="true"></span>
+  <span class="notes-link__text" aria-hidden="true">notes</span>
+  <span class="notes-link__arrow" aria-hidden="true">→</span>
+</a>

@@ -1,0 +1,56 @@
+.notes-link {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.notes-link__dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: 0 0.1rem;
+  border-radius: 50%;
+  background-color: var(--color-success);
+  animation: notes-link-blink 2s ease-in-out infinite;
+}
+
+.notes-link:hover,
+.notes-link:focus-visible {
+  color: var(--color-link-hover);
+}
+
+.notes-link__arrow {
+  display: none;
+}
+
+/* On phones the label gives way to an arrow so the search box keeps its room. */
+@media (max-width: 480px) {
+  .notes-link__arrow {
+    display: inline;
+    font-size: 1.15rem;
+  }
+
+  .notes-link__text {
+    display: none;
+  }
+}
+
+@keyframes notes-link-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-link__dot {
+    animation: none;
+  }
+}
