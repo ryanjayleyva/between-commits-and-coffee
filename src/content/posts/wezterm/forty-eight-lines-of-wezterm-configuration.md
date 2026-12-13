@@ -4,12 +4,19 @@ description:
   'A walkthrough of my WezTerm configuration in Lua, covering fonts, colors,
   scrollback, window decorations, and why tmux handles my shortcuts.'
 published: September 7, 2026
-updated: November 14, 2026
+updated: December 13, 2026
 tags: ['wezterm', 'terminal', 'macos']
 ---
 
-My WezTerm configuration is one Lua file, forty-eight lines long. It picks a font
-and a size, sets a color scheme, decides how much scrollback to keep, and
+> **Update, December 2026:** This config has grown from forty-eight lines
+> to 269. The post below describes the setup as it was, and I'm leaving it as
+> written. The follow-up,
+> [I Have Been Using WezTerm Wrong for Years](/posts/wezterm/i-have-been-using-wezterm-wrong-for-years/),
+> starts like this: "Today I added two hundred and twenty-one lines to a file I
+> had promised to keep small. None of them describe the window."
+
+My WezTerm configuration is one Lua file, forty-eight lines long. It picks a
+font and a size, sets a color scheme, decides how much scrollback to keep, and
 removes the title bar and the tab bar. It binds no keys. WezTerm's defaults
 still exist, but the shortcuts I reach for are tmux's, so the file is left with
 the window itself.
@@ -104,10 +111,10 @@ setting, so nothing in the window is frosted or softened.
 
 ## Appearance
 
-The colors are the largest block in the file, and they come from cutiepro. It
-is a color scheme I made for Neovim, and I switched the terminal to it because I
-am testing it there too. Running it in the place I look at all day is the
-fastest way to find what needs refining. The project is
+The colors are the largest block in the file, and they come from cutiepro. It is
+a color scheme I made for Neovim, and I switched the terminal to it because I am
+testing it there too. Running it in the place I look at all day is the fastest
+way to find what needs refining. The project is
 [cutiepro.nvim](https://github.com/ryanjayleyva/cutiepro.nvim) on GitHub.
 
 The file sets the foreground and background, the cursor, the selection, the
