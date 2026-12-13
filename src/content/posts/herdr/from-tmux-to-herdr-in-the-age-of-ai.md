@@ -5,9 +5,16 @@ description:
   work changed, AI agents changed my terminal, and I'd rather adopt a tool than
   keep maintaining my own."
 published: November 2, 2026
-updated: November 18, 2026
+updated: December 13, 2026
 tags: ['tmux', 'herdr', 'agentic-workflow']
 ---
+
+> **Update, December 2026:** I'm no longer sure herdr is where I'll end up. I'm
+> still working out how I'll do agentic coding in 2027. WezTerm alone might be
+> enough, I might keep WezTerm and tmux, or I might move to Rex. I've also reset
+> tmux to stock keys, so the `C-a` shortcuts, `tmux-s` and the pi popup below
+> describe my old setup. See
+> [the updated tmux post](/posts/tmux/restructuring-my-tmux-configuration-by-reason-for-change/).
 
 I used to enjoy perfecting my terminal. I customized tmux, wrote Bash scripts,
 refined my Neovim configuration, and added shortcuts until everything worked the
