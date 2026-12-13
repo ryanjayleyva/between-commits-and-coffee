@@ -5,7 +5,7 @@ description:
   focusing on explicit dependencies, startup cost, portability, and the
   tradeoffs behind keeping shell configuration simple.'
 published: September 4, 2026
-updated: November 14, 2026
+updated: December 13, 2026
 tags: ['zsh', 'shell', 'macos']
 ---
 
@@ -22,10 +22,11 @@ machine, I call it out.
 
 ## TL;DR
 
-There isn't much to it. One 73-line `~/.zshrc` sets the environment, history,
-and `PATH`, initializes completion, loads zoxide, Powerlevel10k, and
-zsh-autosuggestions, and defines a handful of aliases. No framework, no plugin
-manager, no files to chase. Startup lands around 30 ms.
+There isn't much to it. One 84-line `~/.zshrc` sets the environment, history,
+and `PATH`, initializes completion, loads zoxide, Powerlevel10k,
+zsh-autosuggestions, and zsh-syntax-highlighting, and defines a handful of
+aliases and one function. No framework, no plugin manager, no files to chase.
+Startup lands around 30 ms.
 
 ## Configuration Layout
 
@@ -77,8 +78,8 @@ readable without fighting the prompt's palette.
 
 ```zsh
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=10000
-SAVEHIST=10000
+HISTSIZE=1000
+SAVEHIST=1000
 
 setopt SHARE_HISTORY
 setopt HIST_IGNORE_DUPS
@@ -87,8 +88,9 @@ setopt HIST_SAVE_NO_DUPS
 setopt HIST_REDUCE_BLANKS
 ```
 
-I used to leave history alone and live with macOS's defaults from `/etc/zshrc`,
-which are 2000 lines in memory and 1000 saved. Now I keep 10,000 of each.
+macOS's defaults from `/etc/zshrc` are 2000 lines in memory and 1000 saved. I
+set both to 1,000, so the saved side matches the default and the in-memory side
+is a little smaller.
 
 `SHARE_HISTORY` writes each command as I run it and pulls in commands from my
 other open sessions. Without it, Zsh only writes history when a shell exits, so
@@ -185,9 +187,9 @@ what `${(%):-%n}` in the filename expands to. Later starts source that cached
 file early, so a usable prompt shows up while the rest of the shell warms up.
 The `[[ -r ... ]]` guard makes it a no-op until the cache exists.
 
-It isn't the very first line in the file. `export HOMEBREW_PREFIX` sits above
-it, and that's fine because it prints nothing. The rule is that nothing before
-the instant prompt may write to the terminal.
+It is the very first block in the file, ahead of even `HOMEBREW_PREFIX`. The
+rule is that nothing before the instant prompt may write to the terminal, and
+starting with it means I never have to check.
 
 The theme and its config load later.
 
@@ -235,9 +237,22 @@ earlier in the file. This is also generated code evaluated on every start. It's
 small, and the `$+commands[zoxide]` check skips it entirely on machines without
 zoxide, but I don't pretend it's free.
 
-zsh-autosuggestions is the only plugin I load. It shows the rest of a command in
-grey, pulled from history, and I accept it with the right arrow. It's sourced
-behind a file check like everything else.
+zsh-autosuggestions shows the rest of a command in grey, pulled from history,
+and I accept it with the right arrow. It's sourced behind a file check like
+everything else.
+
+The other plugin is zsh-syntax-highlighting, which colors the command line as I
+type, so a typo shows up before I press return.
+
+```zsh
+[[ -f "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] &&
+  source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+```
+
+It sits last among the sourced files, after `~/.p10k.zsh`. The plugin wraps the
+shell's line editor widgets when it loads, so it should come after anything else
+that defines them. That is the plugin's own guidance, and I haven't tested what
+breaks if I move it.
 
 I don't initialize Neovim, Node, or any runtime in the shell. They're plain
 binaries on `PATH`. No nvm, no pyenv, no wrapper that replaces a binary with a
@@ -247,7 +262,17 @@ shell function.
 
 ```zsh
 alias vim="nvim"
-alias tmux-s="$HOME/dotfiles-macos/scripts/tmux-sessionaire.sh"
+
+# Neovim in a container (image built from ~/dotfiles-macos/docker/nvim).
+# Requires: colima start && docker buildx build --load -t nvim-dev ~/dotfiles-macos/docker/nvim
+vvim() {
+  docker run --rm -it \
+    -v "$PWD":/workspace \
+    -v "$HOME/.config/nvim":/home/nvim/.config/nvim \
+    -v nvim-data:/home/nvim/.local/share/nvim \
+    -v nvim-state:/home/nvim/.local/state/nvim \
+    nvim-dev "$@"
+}
 
 if (( $+commands[eza] )); then
   alias ll='eza --long --all --git --icons --time-style=iso --group --classify=auto'
@@ -265,31 +290,36 @@ broke `ll /some/path`, because eza parsed the path as the flag's value.
 `--classify=auto` fixed it. `tree` shadows the Homebrew `tree` binary, which is
 also in my `Brewfile`, and it skips `node_modules`, `.git`, `.jj`, and `target`.
 
-`tmux-s` points at a wrapper script in the dotfiles repo rather than an inline
-function. The script creates a persistent `dev` session with a main pane and two
-thin splits if there isn't one, then attaches. If I'm already inside tmux, it
-switches instead. It runs under bash regardless of the interactive shell.
+`vvim` is a function, not an alias, because it needs `"$@"` in the middle of the
+command. It runs Neovim from a Docker image, with my current directory mounted
+at `/workspace`, my Neovim config mounted in, and two named volumes keeping
+plugin data and state between runs. It needs a container runtime (I use Colima)
+and the `nvim-dev` image built first, so it does nothing on a machine that
+hasn't done both. The Dockerfile lives in the dotfiles repo.
+
+I used to have a `tmux-s` alias here for a script that built a `dev` session. I
+removed it when I reset tmux to stock keys.
 
 ## Why the Ordering Matters
 
 The load order, top to bottom, is below.
 
 ```zsh
-1. environment
-2. instant prompt
+1. instant prompt
+2. environment
 3. history
 4. PATH
 5. completion
 6. zoxide
-7. prompt theme, autosuggestions, p10k config
+7. prompt theme, autosuggestions, p10k config, syntax highlighting
 8. aliases
 ```
 
-Only a couple of orderings actually matter. compinit has to precede zoxide,
-because zoxide's init registers its completion with `compdef`. And the
-Powerlevel10k theme has to load before `~/.p10k.zsh`, because the config
-overrides parameters the theme defines. The rest is grouping I find easier to
-read.
+Only a few orderings actually matter. The instant prompt goes first. compinit
+has to precede zoxide, because zoxide's init registers its completion with
+`compdef`. And the Powerlevel10k theme has to load before `~/.p10k.zsh`, because
+the config overrides parameters the theme defines. The rest is grouping I find
+easier to read.
 
 ## Startup Performance
 
@@ -299,7 +329,7 @@ to me is where the time goes.
 
 - **Completion cache.** With the dump present, `compinit -C` loads it and skips
   the `fpath` re-scan.
-- **Guarded init.** zoxide, the plugin, and the prompt all sit behind
+- **Guarded init.** zoxide, the plugins, and the prompt all sit behind
   `$+commands[...]` or `[[ -f ]]` tests, so a missing tool skips its
   initialization instead of paying for a source or eval.
 - **No framework.** Nothing to initialize. The files that run are the ones
@@ -330,10 +360,10 @@ The generated prompt config is the part I'd defend least. It's 1,709 lines for a
 prompt that uses a handful of segments, and finding where a behavior is set
 means knowing the segment name.
 
-I'm also not optimizing this down to zero. The zoxide init and the plugin source
-still run on every start. Startup is already fast and predictable, and shaving
-the last few milliseconds would make the readable parts unreadable for a gain I
-can't feel.
+I'm also not optimizing this down to zero. The zoxide init and the plugin
+sources still run on every start. Startup is already fast and predictable, and
+shaving the last few milliseconds would make the readable parts unreadable for a
+gain I can't feel.
 
 ## My Point
 
