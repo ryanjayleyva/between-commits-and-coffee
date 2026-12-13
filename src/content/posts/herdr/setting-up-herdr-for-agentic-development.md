@@ -5,9 +5,15 @@ description:
   prefix, navigate by workspace, quiet the interface, and make agent states
   visible.'
 published: November 19, 2026
-updated: November 23, 2026
+updated: December 13, 2026
 tags: ['herdr', 'agentic-workflow', 'terminal']
 ---
+
+> **Update, December 2026:** My tmux setup is back to stock, so the `Ctrl+a`
+> prefix I kept here no longer matches anything I use in tmux. The herdr config
+> below is unchanged, but I'm still deciding whether herdr stays in my 2027
+> setup. See
+> [the updated tmux post](/posts/tmux/restructuring-my-tmux-configuration-by-reason-for-change/).
 
 When I wrote
 [From tmux to herdr in the Age of AI](/posts/herdr/from-tmux-to-herdr-in-the-age-of-ai/),
