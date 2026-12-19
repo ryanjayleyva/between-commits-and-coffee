@@ -63,6 +63,8 @@ panes move with `h`, `j`, `k` and `l`, `z` zooms, `x` closes, `c` opens a tab,
 and `1` through `9` jump to one. The digits are a loop at the bottom of the file
 instead of nine copied entries.
 
+![A WezTerm window with a focused shell pane on the left, two dimmed panes on the right, and the Ctrl-a key bindings below](../../../assets/wezterm-panes-layout.svg)
+
 I still run WezTerm and tmux together, so the two prefixes must not clash. tmux
 is back on `C-b`, and WezTerm takes `C-a`. That also leaves the choice open. I
 can use WezTerm alone on a given day, or put tmux inside it, and neither setup
