@@ -24,11 +24,11 @@ the picker couldn't see agents whose `PATH` was set in `~/.zshrc`. That's fixed
 now, but I'll still cover it, since it's the first place to look if the list
 seems wrong.
 
-I've updated this post since I first published it. The GIFs below are the
-current UI, installing a missing agent from the picker works, there's a chord
-that opens a browser of your Claude Code or Pi sessions, the picker now reads
-your shell's `PATH`, and the launcher binds a close key for you, so setup is one
-line. The section near the end covers what I'm working on next.
+I've updated this post since I first published it. The diagram below shows the
+current layout, installing a missing agent from the picker works, there's a
+chord that opens a browser of your Claude Code or Pi sessions, the picker now
+reads your shell's `PATH`, and the launcher binds a close key for you, so setup
+is one line. The section near the end covers what I'm working on next.
 
 ## TL;DR
 
@@ -44,7 +44,7 @@ agent.
 
 ## What It Is
 
-![Rex agent launcher popup preview](https://raw.githubusercontent.com/ryanjayleyva/rex-agent-launcher/main/assets/rex-agent-launcher-popup-preview.gif)
+![Three Rex panes: handoff notes on the left, Neovim in the middle, and the agent launcher on the right](../../../assets/rex-agent-launcher-layout.svg)
 
 It's a Lua module for Rex's `init.lua` and a zsh script that draws the list. The
 module registers two actions for the picker, and each one opens it in a
@@ -58,8 +58,6 @@ different place. A third action opens the session browser, which I cover later.
 The popup is for quick starts. The pane is for when you want your terminal to
 stay on screen while the agent runs beside it, which is how I'd run several
 sessions side by side.
-
-![Rex agent launcher pane preview](https://raw.githubusercontent.com/ryanjayleyva/rex-agent-launcher/main/assets/rex-agent-launcher-pane-preview.gif)
 
 Here is what the picker does once it's open.
 
