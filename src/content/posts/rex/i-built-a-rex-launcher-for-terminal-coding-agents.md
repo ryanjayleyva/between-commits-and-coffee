@@ -1,13 +1,17 @@
 ---
 title: 'I Built a Rex Launcher for Terminal Coding Agents'
 description:
-  "I built a Rex launcher that starts any of 21 coding agents in your current
-  directory, installs the ones you're missing, and hands a Claude Code or Pi
-  session to another agent. Here's the setup, and what to do if it looks broken."
+  "I built a Rex launcher that starts Claude Code, Pi, or OpenCode in your
+  current directory, installs the ones you're missing, and hands a session from
+  one to another. Here's the setup, and what to do if it looks broken."
 published: December 1, 2026
-updated: December 8, 2026
+updated: December 19, 2026
 tags: ['rex', 'terminal', 'agentic-workflow']
 ---
+
+> **IMPORTANT:** The launcher now supports only Claude Code, Pi, and OpenCode,
+> and Codex is the last one I plan to add. The other 17 agents this post
+> mentioned are no longer supported.
 
 I said at the end of
 [my last post about Rex](/posts/rex/will-rex-replace-my-wezterm-and-herdr-terminal-workflow/)
@@ -26,21 +30,22 @@ seems wrong.
 
 I've updated this post since I first published it. The diagram below shows the
 current layout, installing a missing agent from the picker works, there's a
-chord that opens a browser of your Claude Code or Pi sessions, the picker now
-reads your shell's `PATH`, and the launcher binds a close key for you, so setup
-is one line. The section near the end covers what I'm working on next.
+chord that opens a browser of your Claude Code, OpenCode, or Pi sessions, the
+picker now reads your shell's `PATH`, the launcher binds a close key for you, so
+setup is one line, and it now supports three agents instead of 21. The section
+near the end covers what I'm working on next.
 
 ## TL;DR
 
-[rex-agent-launcher](https://github.com/ryanjayleyva/rex-agent-launcher) puts 21
-terminal coding agents behind one keypress. It opens as a popup or as a pane on
-the right, lets you filter by name, and starts the agent in the focused pane's
-directory. After cloning it, you add one line to `init.lua`, reload, and press
-`ctrl+a>shift+y`. `ctrl+a>x` closes the picker. Since the first version, the
-picker can install an agent you don't have on macOS and Linux, it asks your own
-shell for its `PATH` so your agents are found, and a third chord,
-`ctrl+a>shift+[`, lets you hand a Claude Code or Pi session to a different
-agent.
+[rex-agent-launcher](https://github.com/ryanjayleyva/rex-agent-launcher) puts
+Claude Code, Pi, and OpenCode behind one keypress. It opens as a popup or as a
+pane on the right, lets you filter by name, and starts the agent in the focused
+pane's directory. After cloning it, you add one line to `init.lua`, reload, and
+press `ctrl+a>shift+y`. `ctrl+a>x` closes the picker. Since the first version,
+the picker can install an agent you don't have on macOS and Linux, it asks your
+own shell for its `PATH` so your agents are found, and a third chord,
+`ctrl+a>shift+[`, lets you hand a Claude Code, OpenCode, or Pi session to a
+different agent.
 
 ## What It Is
 
@@ -66,7 +71,7 @@ Here is what the picker does once it's open.
 - Typing filters the list by name.
 - The agent you launched last is preselected and tagged `(Last used)`.
 - The directory the agent will start in is shown under the title.
-- The selected agent's short description shows under the list.
+- A short description shows under the list when an agent has one.
 - Selecting an agent you don't have opens a menu with the ways to install it.
 
 It runs on macOS and Linux, and it needs `zsh`. I'll be upfront that I've only
@@ -181,8 +186,8 @@ agents installed, launching one is `ctrl+a>shift+y` and then `1`. That's the
 Any letter except `j` and `k` starts a filter and becomes its first character.
 `j` and `k` are movement keys, so press `/` first to filter by a name that
 starts with one of them. The filter matches the start of any word in the name,
-so `pi` finds Pi but not Copilot CLI, and `cli` finds every agent with CLI in
-its name.
+so `pi` finds Pi, and `code` finds Claude Code but not OpenCode, because no word
+in OpenCode starts with it.
 
 While you filter, `up` and `down` move, `enter` launches, `backspace` deletes a
 character (or stops filtering when it's empty), and `esc` clears the filter.
@@ -200,17 +205,16 @@ together. A hint line above the prompt lists the arguments that agent accepts,
 and `enter` on an empty line (or `ctrl+d`) cancels back to the list.
 
 The arguments go straight to the agent, so what works depends on the agent. They
-don't share one flag. A few from the README table:
+don't share one flag. Here's the table:
 
-| Agent       | Continue the last session | Pick a session             |
-| ----------- | ------------------------- | -------------------------- |
-| Claude Code | `--continue`              | `--resume`                 |
-| Codex       | `resume --last`           | `resume`                   |
-| Gemini CLI  | `--resume`                | `--resume <index or uuid>` |
-| OpenCode    | `--continue`              | `--session <id>`           |
+| Agent       | Continue the last session | Pick a session   |
+| ----------- | ------------------------- | ---------------- |
+| Claude Code | `--continue`              | `--resume`       |
+| OpenCode    | `--continue`              | `--session <id>` |
+| Pi          | `--continue`              | `--resume`       |
 
-The README has all 21, and it's built from each agent's official docs, so it can
-drift between versions. `<agent> --help` is the source of truth.
+The README has the same table, and it's built from each agent's official docs,
+so it can drift between versions. `<agent> --help` is the source of truth.
 
 ### Resuming a Claude Code Session
 
@@ -227,8 +231,8 @@ From that list:
 - `ctrl+a` shows every project, with the catch below.
 
 Those keys belong to Claude Code, not to the launcher, so they can change with
-its version. Other agents have their own resume flags, and the table above shows
-a few.
+its version. Other agents have their own resume flags, and the table above has
+them.
 
 There's one catch worth knowing. The picker starts the agent in the focused
 pane's directory, and a resume only works for sessions from that project, or
@@ -241,35 +245,38 @@ exit. To resume it, open the picker in that project's directory.
 ## Continue a Session in Another Agent
 
 Resuming only works inside the agent that started the session. Sometimes I want
-a different agent to pick up where a Claude Code or Pi session left off, so I
-added a third chord for it. `ctrl+a>shift+[` opens a session browser in a pane
-on the left, the same size as the picker's pane on the right.
+a different agent to pick up where a Claude Code, OpenCode, or Pi session left
+off, so I added a third chord for it. `ctrl+a>shift+[` opens a session browser
+in a pane on the left, the same size as the picker's pane on the right.
 
 ```text
-╭─ ~/Developer/my-app (2) ──────────────╮
+╭───────────────────────────────────────╮
+│ Claude Sessions                       │
+├─ ~/Developer/my-app (2) ──────────────┤
 │ 2m   Add the session browser          │
 │ 1d   fix the login redirect           │
-├─ ~/Developer/other-app (1) ───────────┤
+├───────────────────────────────────────┤
+│ Pi Sessions                           │
+├─ ~/Developer/my-app (1) ──────────────┤
 │ 2h   Fix login bug                    │
 ╰───────────────────────────────────────╯
 ```
 
-Every project folder is a group, with the focused pane's directory first. Each
-row shows how long ago the session was last used and its title, which is the one
-the agent gave it, or else your first message. The browser lists one agent's
-sessions at a time, and the `sessions_agent` option picks which.
+Each agent has a section, in alphabetical order, and a section only shows up
+when that agent has sessions. In a section, every project folder is a group,
+with the focused pane's directory first. Each row shows how long ago the session
+was last used and its title, which is the one the agent gave it, or else your
+first message.
 
-| `sessions_agent`     | Sessions are read from                                      | Title                                                      |
-| -------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
-| `"claude"` (default) | `~/.claude/projects` (`$CLAUDE_CONFIG_DIR/projects` if set) | the one Claude Code gave it, else your first message       |
-| `"pi"`               | `~/.pi/agent/sessions`                                      | the name you gave it with `/name`, else your first message |
-
-```lua
-require("rex-agent-launcher").setup({ sessions_agent = "pi" })
-```
+| Section     | Sessions are read from                                      | Title                                                      |
+| ----------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| Claude Code | `~/.claude/projects` (`$CLAUDE_CONFIG_DIR/projects` if set) | the one Claude Code gave it, else your first message       |
+| OpenCode    | the SQLite database `~/.local/share/opencode/opencode.db`   | the session title                                          |
+| Pi          | `~/.pi/agent/sessions`                                      | the name you gave it with `/name`, else your first message |
 
 A Pi session is a tree in one file, so the preview also shows a branch you went
-back from.
+back from. OpenCode keeps its sessions in a database, not in files, so the
+browser reads it with `sqlite3`, which macOS includes, and `jq`.
 
 | Key       | Action                                                  |
 | --------- | ------------------------------------------------------- |
@@ -288,6 +295,10 @@ Read /Users/you/.claude/projects/<project>/<session-id>.jsonl for context on the
 
 For Pi the path is
 `/Users/you/.pi/agent/sessions/--<project>--/<timestamp>_<session-id>.jsonl`.
+For OpenCode it's
+`/Users/you/.cache/rex-agent-launcher/opencode/<session-id>.jsonl`, a copy of
+the session that the browser writes when you press `enter`, because there's no
+file to point at otherwise.
 
 The browser stays open, so the flow I use is to open the picker on the right
 with `ctrl+a>shift+u`, start any agent that can read files, paste the prompt,
@@ -297,17 +308,21 @@ agent's file reader may not expand `~`.
 Two things to know. The titles and the preview need [`jq`](https://jqlang.org),
 and without it the rows show the session ID. And the prompt only holds the path,
 but the transcript it points to has everything that was shown in that session,
-including any tokens or secrets. Nothing leaves your machine unless the agent
-you paste it into sends it to its model.
+including any tokens or secrets. For Claude Code and Pi that's the transcript
+the agent already keeps. For OpenCode it's the copy in
+`~/.cache/rex-agent-launcher/opencode`, which only you can read, and it stays
+there until you delete it. Nothing leaves your machine unless the agent you
+paste it into sends it to its model.
 
 Without Rex, `bin/handoff` prints and copies the same prompt. It uses the Claude
 Code session it runs in, or else the most recent one for the current directory,
-or the session ID or `.jsonl` file you pass. Add `--agent pi` to look in Pi's
-sessions instead. Pi sets no session ID in its environment, so it uses the most
-recent session for the directory, or the ID or file you pass.
+or the session ID or `.jsonl` file you pass. Add `--agent pi` or
+`--agent opencode` to look in their sessions instead. Neither sets a session ID
+in its environment, so they use the most recent session for the directory, or
+the ID or file you pass.
 
-Only Claude Code and Pi sessions are supported so far. A reader for OpenCode is
-what I'm working on, and the contributing section has the rest.
+Those three are the agents whose sessions you can browse today. Any agent that
+can read a file can receive the prompt.
 
 ## Adding Your Own Agent
 
@@ -439,9 +454,9 @@ for each binary with zsh's `$commands`, draws the list, and `exec`s the agent
 when you pick one. Because it `exec`s, the picker is replaced by the agent and
 doesn't sit in the background. The session browser is another zsh script,
 `bin/session-browser`, and the parts that are specific to an agent, like where
-its sessions live, are in a reader per agent, `sessions/claude.zsh` and
-`sessions/pi.zsh`. The browser picks one with `--agent`, which is what the
-`sessions_agent` option sets.
+its sessions live, are in a reader per agent, `sessions/claude.zsh`,
+`sessions/opencode.zsh`, and `sessions/pi.zsh`. The browser loads all of them,
+and each one gets a section.
 
 ## Installing from the Picker
 
@@ -451,10 +466,10 @@ Pressing `enter` on an agent you don't have opens a small menu with the ways to
 install it.
 
 ```text
- Install Codex with
-   Homebrew     brew install --cask codex
-   curl         curl -fsSL https://chatgpt.com/codex/install.sh | bash
-   Install page https://github.com/openai/codex
+ Install OpenCode with
+   Homebrew     brew install opencode
+   curl         curl -fsSL https://opencode.ai/install | bash
+   Install page https://opencode.ai/docs/
  j/k move  enter install  esc cancel
 ```
 
@@ -469,45 +484,41 @@ It's `bin/install.sh` and a script per OS in `lib/install/`.
   no installer, it exits with status `3` and the picker falls back to the
   install page. That means nothing gets worse on a system I haven't written for
   yet.
-- **`mac.sh` and `linux.sh`** know how each of the 21 agents installs on that
-  OS, which is Homebrew, the vendor's curl installer, npm, or just an install
-  page. The steps they share live in `core.sh`.
+- **`mac.sh` and `linux.sh`** know how each of the three agents installs on that
+  OS, which is Homebrew or the vendor's curl installer, with the install page as
+  the fallback. The steps they share live in `core.sh`.
 
 A few choices in there matter to me.
 
 - **The commands are shown before they run.** Each row of the menu has the
   command next to it, so you can see what you're about to start.
-- **Homebrew and npm only show up when they're installed.** The install page is
-  always the last row.
+- **Homebrew only shows up when it's installed.** The install page is always the
+  last row.
 - **curl downloads first.** The vendor's script goes to a temporary file and
   then runs, so a dropped connection can't run half a script.
-- **The names are a table, not a guess.** Homebrew's `amp` is a text editor and
-  `goose` is a database migration tool, so I looked each one up and kept them in
-  the scripts. I checked them on November 30, and they can drift.
-- **Linux has no casks.** Homebrew on Linux only has formulae, so the agents
-  that macOS installs with a cask are curl-only there.
+- **The names are a table, not a guess.** Pi is `pi-coding-agent` in Homebrew,
+  and Claude Code is a cask called `claude-code`, so I looked each one up and
+  kept them in the scripts. I checked them on November 30, and they can drift.
+- **Linux has no casks.** Homebrew on Linux only has formulae, so Claude Code,
+  which macOS installs with a cask, is curl-only there.
 
 You can also run the scripts yourself.
 
 ```sh
-bin/install.sh codex --options        # list the ways, as "method|command"
-bin/install.sh codex --method brew    # install with one of them
+bin/install.sh opencode --options        # list the ways, as "method|command"
+bin/install.sh opencode --method brew    # install with one of them
 ```
 
 An exit status of `1` means an unknown agent, `2` means the agent has no
-automated install, and `3` means your OS has no installer yet. Trae Agent is the
-one that lands on `2`. It's a git checkout built with `uv`, so there's nothing
-to run.
+automated install, and `3` means your OS has no installer yet.
 
 ## What I'm Working On
 
 Two things are still open.
 
-- **A session reader for OpenCode.** The session browser reads Claude Code and
-  Pi sessions today, and the Pi reader is done. Each agent keeps its sessions in
-  a different place and format, so every one needs its own reader in
-  `sessions/`. The browser lists one agent's sessions at a time, and showing
-  several in one list is something I haven't decided how to do.
+- **Codex.** It's the last agent I plan to add. The launcher part is a few
+  lines, but the session reader needs a real Codex session on disk to read the
+  format from, and I haven't set up an account for it yet.
 - **`install-windows.sh`.** It doesn't exist yet, and `install.sh` already
   points at it.
 
@@ -522,18 +533,16 @@ that runs in CI on Linux and macOS.
 | Every agent shows as not installed | Your shell couldn't report its `PATH`. Export it in `~/.zprofile`. |
 | The key does nothing               | You didn't `rex config reload`, or the chord isn't your prefix.    |
 | "needs zsh" in the popup           | Install zsh, then try again.                                       |
-| Session rows show IDs, no preview  | Install `jq`.                                                      |
+| Session rows show IDs, no preview  | Install `jq`. OpenCode sessions need `sqlite3` too.                |
 | An install page didn't open        | No graphical session. The picker prints the URL instead.           |
 | "Skipped N malformed line(s)"      | A line in `agents.conf` doesn't have three to five fields.         |
 | Can't get out of the popup         | You set `close_key = false` and bound no `pane.close` of your own. |
 
 ## Contributing
 
-The most useful help right now is session support for more agents. Claude Code
-and Pi are done and OpenCode is mine, so for any other agent, open an issue
-saying which one you'll take. The repo's
-[`CONTRIBUTING.md`](https://github.com/ryanjayleyva/rex-agent-launcher/blob/main/CONTRIBUTING.md)
-has the layout and how to name a pull request.
+I'm keeping the agent list small on purpose, so I'm not looking for support for
+more agents. A bug report is the most useful help right now, especially from
+Linux, where I haven't watched it work.
 
 If you want to hack on it, `tests/run.sh` runs every `tests/test-*.sh`, and CI
 calls it. Also enable the pre-commit hook after cloning.
@@ -552,8 +561,10 @@ commit if it fails. It's the same instinct as the hook in my own config repo.
 - **Installing from the picker has no Windows installer.** It works on macOS and
   Linux. The Linux installer is untested on real machines like the rest.
 - **Windows isn't supported.** It's on my list, and not started.
-- **Session browsing is Claude Code and Pi only.** Other agents' sessions aren't
-  read yet.
+- **OpenCode is lightly tested.** Its reader passes its tests and works on the
+  one small session on my machine, and that's all I've tried it on.
+- **Session browsing covers three agents.** Other agents' sessions aren't read,
+  and I don't plan to add more after Codex.
 - **The argument table can drift.** It comes from each agent's docs, and agents
   change their flags.
 
@@ -562,7 +573,7 @@ commit if it fails. It's the same instinct as the hook in my own config repo.
 Setup is a clean `require` line and a reload. If every agent shows as not
 installed, put your `PATH` in `~/.zprofile`. After that, it's `ctrl+a>shift+y`,
 a number, and you're in your agent. When you want a different one to pick up an
-old Claude Code or Pi session, it's `ctrl+a>shift+[`.
+old session from Claude Code, OpenCode, or Pi, it's `ctrl+a>shift+[`.
 
 If something is off, or you have an idea,
 [open an issue](https://github.com/ryanjayleyva/rex-agent-launcher/issues) or
