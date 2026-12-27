@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -56 780 376" role="img" aria-label="Agent Deck in Rex or WezTerm, three panes side by side. Left: handoff notes, opened with ctrl+a then shift+1. Middle: Neovim for refactoring and code review. Right: the agent launcher with Claude Code, OpenCode, and Pi, opened with ctrl+a then shift+2, or as a Rex popup or a WezTerm tab with ctrl+a then shift+3." font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#766b66"/></marker>
+  </defs>
+  <rect x="-10" y="-56" width="780" height="376" fill="#1c1917"/>
+  <text x="0" y="-18" font-size="22" font-weight="700" fill="#b4bdc3">Agent Deck</text>
+  <text x="760" y="-18" text-anchor="end" font-size="14" fill="#a39a94">the same three panes in Rex and in WezTerm</text>
+  <g stroke-width="2">
+    <rect x="0" y="0" width="180" height="250" rx="10" fill="#25211f" stroke="#b279a7"/>
+    <rect x="200" y="0" width="320" height="250" rx="10" fill="#25211f" stroke="#819b69"/>
+    <rect x="540" y="0" width="220" height="250" rx="10" fill="#25211f" stroke="#6099c0"/>
+  </g>
+  <g text-anchor="middle">
+    <g fill="#b4bdc3" font-size="20" font-weight="700">
+      <text x="90" y="40">Handoff notes</text>
+      <text x="360" y="40">Neovim</text>
+      <text x="650" y="40">Agent launcher</text>
+    </g>
+    <g fill="#a39a94" font-size="14">
+      <text x="90" y="76">browse Claude Code,</text>
+      <text x="90" y="98">OpenCode, and Pi</text>
+      <text x="90" y="120">sessions, then copy</text>
+      <text x="90" y="142">a handoff prompt</text>
+      <text x="360" y="76">refactoring</text>
+      <text x="360" y="98">code review</text>
+      <text x="650" y="76">Claude Code, OpenCode, Pi</text>
+      <text x="650" y="98">pick one, it starts in</text>
+      <text x="650" y="120">your project directory</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#b4bdc3">
+      <rect x="15" y="176" width="150" height="30" rx="6" fill="#37312f"/>
+      <text x="90" y="196">ctrl+a&gt;shift+1</text>
+      <rect x="555" y="160" width="190" height="30" rx="6" fill="#37312f"/>
+      <text x="650" y="180">ctrl+a&gt;shift+2</text>
+      <rect x="555" y="198" width="190" height="30" rx="6" fill="#37312f"/>
+      <text x="650" y="218">shift+3: popup or tab</text>
+    </g>
+  </g>
+  <path d="M90 258V290H650V258" fill="none" stroke="#766b66" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <text x="370" y="284" text-anchor="middle" font-size="13" fill="#a39a94" style="paint-order:stroke" stroke="#1c1917" stroke-width="8">paste the handoff prompt into any agent</text>
+</svg>
