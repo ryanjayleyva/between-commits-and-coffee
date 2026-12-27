@@ -5,13 +5,18 @@ description:
   current directory, installs the ones you're missing, and hands a session from
   one to another. Here's the setup, and what to do if it looks broken."
 published: December 1, 2026
-updated: December 19, 2026
+updated: December 26, 2026
 tags: ['rex', 'terminal', 'agentic-workflow']
 ---
 
-> **IMPORTANT:** The launcher now supports only Claude Code, Pi, and OpenCode,
-> and Codex is the last one I plan to add. The other 17 agents this post
-> mentioned are no longer supported.
+> **IMPORTANT:** This post describes the zsh version, which only worked in Rex
+> and which I froze at a tag called `shell-final`. The launcher has since been
+> rewritten in Rust and renamed agent-deck, and it works in WezTerm too. The
+> chords, the module name, and the install all changed. For the current version,
+> read
+> [Rex Didn't Win, and Neither Did WezTerm](/posts/rex/rex-didnt-win-and-neither-did-wezterm/).
+> I'm leaving this post as it was, for anyone who stays on the zsh version, and I
+> won't update it again.
 
 I said at the end of
 [my last post about Rex](/posts/rex/will-rex-replace-my-wezterm-and-herdr-terminal-workflow/)
@@ -98,7 +103,7 @@ section after them covers the usual cause.
 ### 1. Clone It into Your Rex Config Directory
 
 ```bash
-git clone https://github.com/ryanjayleyva/rex-agent-launcher \
+git clone --branch shell-final https://github.com/ryanjayleyva/agent-deck \
   ~/.config/rex/rex-agent-launcher
 ```
 
@@ -412,7 +417,9 @@ size as `{ x, y, width, height }` fractions, and it defaults to
 
 ## Updating
 
-If you cloned it into `~/.config/rex/`, pull and reload.
+`shell-final` is a tag and won't change, so there's nothing to pull for a clone
+made the way the setup above shows. If you cloned the old `main` branch earlier,
+pull and reload.
 
 ```bash
 git -C ~/.config/rex/rex-agent-launcher pull
