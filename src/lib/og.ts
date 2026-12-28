@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import satori, { type Font } from 'satori'
 import { jsx } from 'satori/jsx/jsx-runtime'
@@ -8,8 +9,8 @@ import { SITE } from '@/lib/site'
 const OG_IMAGE_WIDTH = 1200
 const OG_IMAGE_HEIGHT = 630
 
-const FONT_SANS = 'Geist'
-const FONT_MONO = 'Geist Mono'
+const FONT_SANS = 'Inter'
+const FONT_MONO = 'CaskaydiaMono Nerd Font'
 
 const SITE_HOSTNAME = new URL(SITE.url!).host
 
@@ -51,7 +52,7 @@ function buildOgImageMarkup({ title, description }: OgImageData) {
         style: {
           fontFamily: FONT_MONO,
           fontSize: 16,
-          fontWeight: 600,
+          fontWeight: 700,
           color: OG_COLORS.domain,
           letterSpacing: '0.04em',
         },
@@ -100,19 +101,22 @@ async function loadFont(packagePath: string): Promise<Buffer> {
   return readFile(fileURLToPath(fileUrl))
 }
 
+// satori reads woff/ttf/otf only, so OG keeps its own woff copies of the site fonts
 async function getFonts(): Promise<Font[]> {
-  const [geist400, geist600, geistMono400, geistMono600] = await Promise.all([
-    loadFont('@fontsource/geist/files/geist-latin-400-normal.woff'),
-    loadFont('@fontsource/geist/files/geist-latin-600-normal.woff'),
-    loadFont('@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff'),
-    loadFont('@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff'),
+  const [sans400, sans600, monoRegular, monoBold] = await Promise.all([
+    loadFont('@fontsource/inter/files/inter-latin-400-normal.woff'),
+    loadFont('@fontsource/inter/files/inter-latin-600-normal.woff'),
+    readFile(
+      join(process.cwd(), 'src/assets/fonts/caskaydia-mono-regular.woff')
+    ),
+    readFile(join(process.cwd(), 'src/assets/fonts/caskaydia-mono-bold.woff')),
   ])
 
   return [
-    { name: FONT_SANS, data: geist400, weight: 400, style: 'normal' },
-    { name: FONT_SANS, data: geist600, weight: 600, style: 'normal' },
-    { name: FONT_MONO, data: geistMono400, weight: 400, style: 'normal' },
-    { name: FONT_MONO, data: geistMono600, weight: 600, style: 'normal' },
+    { name: FONT_SANS, data: sans400, weight: 400, style: 'normal' },
+    { name: FONT_SANS, data: sans600, weight: 600, style: 'normal' },
+    { name: FONT_MONO, data: monoRegular, weight: 400, style: 'normal' },
+    { name: FONT_MONO, data: monoBold, weight: 700, style: 'normal' },
   ]
 }
 

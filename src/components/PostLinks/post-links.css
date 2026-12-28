@@ -7,7 +7,7 @@
   align-items: center;
   margin: 1.5rem 0 1rem;
   color: var(--color-text-muted);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 1.75rem;
   letter-spacing: 0.1em;
 }
@@ -29,7 +29,7 @@
 
 .post-links__index {
   color: var(--color-text-muted);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.85rem;
 }
 
