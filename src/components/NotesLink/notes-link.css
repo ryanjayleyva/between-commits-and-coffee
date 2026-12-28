@@ -3,7 +3,7 @@
   align-items: center;
   gap: 0.25rem;
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.85rem;
   text-decoration: none;
 }

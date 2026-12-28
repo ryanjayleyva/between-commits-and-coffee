@@ -212,5 +212,6 @@ The schedule is an additional trigger, not a replacement for manual runs.
 
 In the next post,
 [How to Track a Celigo CLI Integration with Git](/posts/celigo-cli/how-to-track-a-celigo-cli-integration-with-git)
-we’ll put the Celigo definition files under [Git](https://git-scm.com/) so
-integration changes can be tracked, reviewed, and reproduced.
+we’ll put the Celigo definition files under
+[Git](https://git-scm.com/) so integration changes can be tracked, reviewed, and
+reproduced.

@@ -9,7 +9,7 @@
   padding: 0;
   color: var(--color-link);
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 1rem;
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -24,6 +24,6 @@
 .share-link__status {
   margin-inline-start: 0.75rem;
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.875rem;
 }

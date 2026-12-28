@@ -15,8 +15,8 @@ tags: ['rex', 'terminal', 'agentic-workflow']
 > chords, the module name, and the install all changed. For the current version,
 > read
 > [Rex Didn't Win, and Neither Did WezTerm](/posts/rex/rex-didnt-win-and-neither-did-wezterm/).
-> I'm leaving this post as it was, for anyone who stays on the zsh version, and
-> I won't update it again.
+> I'm leaving this post as it was, for anyone who stays on the zsh version, and I
+> won't update it again.
 
 I said at the end of
 [my last post about Rex](/posts/rex/will-rex-replace-my-wezterm-and-herdr-terminal-workflow/)

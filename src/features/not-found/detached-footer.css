@@ -5,7 +5,7 @@
   gap: clamp(1rem, 3vw, 2.5rem);
   margin-top: auto;
   padding-top: clamp(2rem, 5vh, 4rem);
-  font-family: var(--font-mono);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: clamp(0.6rem, 0.85vw, 0.72rem);
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
